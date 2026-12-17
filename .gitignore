@@ -1,0 +1,10 @@
+/Graphs
+/__pycache__
+*.ini
+/__pycache__
+__pycache__/props.cpython-311.pyc
+__pycache__/ply.cpython-311.pyc
+.spyproject/config/backups/workspace.ini.bak
+.spyproject/config/backups/vcs.ini.bak
+.spyproject/config/backups/encoding.ini.bak
+.spyproject/config/backups/codestyle.ini.bak

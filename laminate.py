@@ -102,6 +102,9 @@ class Laminate:
         """
         self._loading = np.asarray(vector)
         
+        # To be able to update the stress in the Ply object if the ply object
+        # is in a Laminate, we must pass both the structural strain field and
+        # the curvature to the Ply class.
         eps0 = self.eps0
         K = self.K
         
@@ -111,6 +114,9 @@ class Laminate:
     
     @property
     def eps0_K(self):
+        """
+        Computes the vector of the membrane strains and curvatures
+        """
         
         A = self.A
         B = self.B
@@ -122,9 +128,15 @@ class Laminate:
     
     @property
     def eps0(self):
+        """
+        Gives the membrane strains only (if needed)
+        """
         return self.eps0_K[:3]
     
     @property
     def K(self):
+        """
+        Gives the curvatures only (if needed)
+        """       
         return self.eps0_K[3:]
     

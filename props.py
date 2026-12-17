@@ -6,6 +6,10 @@ Created on Fri Nov 13 18:25:28 2026
 @author: antoinedlbck
 """
 
+# Function mixture() computes the mechanical properties given the separate
+# fiber and matrix properties, using the law of mixture.
+# The other functions are small helpers to write mixture() more clearly.
+
 def _E_x(E_m, V_m, E_f, V_f):
     return E_m * V_m + E_f * V_f
 
