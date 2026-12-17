@@ -220,7 +220,8 @@ class Ply:
     def _max_stress(self):
         """
         Computes the Safety Factor for the ply given the stress allowables
-        using the Maximum Stress criterion.
+        using the Maximum Stress criterion and gives the predicted failure
+        mode.
         """
         
         sigma_xyz = self.sigma_xyz
@@ -232,7 +233,29 @@ class Ply:
               else -S_c[i] / sig
               for i, sig in enumerate(sigma_xyz)]
         
-        return min(SF)
+        R = min(SF)
+        
+        if R == np.inf:
+            mode = None
+            
+        elif R == SF[0]:
+            
+            if sigma_xyz[0] > 0:
+                mode = "fiber tension"
+            else:
+                mode = "fiber compression"
+                
+        elif R == SF[1]:
+            
+            if sigma_xyz[1] > 0:
+                mode = "matrix tension"
+            else:
+                mode = "matrix compression"
+                
+        else:
+            mode = "shear"
+        
+        return R, mode
     
     
     def _tsai_wu_allow(self):
@@ -307,23 +330,40 @@ class Ply:
         and the position of critical stress (only relevant if non zero
                                              curvatures, otherwise uniform
                                              stress field -> loc='same')
+        Also gives the failure mode for the Maximum Stress criterion
         """
         
         if crit == "max_stress":
             
-            top_SF = self.top._max_stress()
-            bot_SF = self.bot._max_stress()
+            top_SF, top_mode = self.top._max_stress()
+            bot_SF, bot_mode = self.bot._max_stress()
         
         elif crit == "tsai-wu":
             
             top_SF = self.top._tsai_wu()
             bot_SF = self.bot._tsai_wu()
+            
+            # Set to None so we can use the same if/else after
+            top_mode = None
+            bot_mode = None
         
         else:
             raise ValueError(f"Failure criteria must be 'max_stress' or 'tsai-wu', not {crit}.")
+        
+        if top_SF < bot_SF:
+            SF, loc, mode = top_SF, "top", top_mode
             
-        return ((top_SF, "top") if top_SF < bot_SF else (bot_SF, "bottom") if bot_SF < top_SF
-                else (top_SF, "same"))
+        elif bot_SF < top_SF:
+            SF, loc, mode = bot_SF, "bottom", bot_mode
+            
+        else:
+            SF, loc, mode = top_SF, "same", top_mode
+        
+        # Return the mode only if max_stress
+        if crit == "max_stress":
+            return SF, loc, mode
+        
+        return SF, loc
     
     
     def _arrow_axes(self, ax):

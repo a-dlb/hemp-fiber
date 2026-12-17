@@ -115,12 +115,14 @@ def main(verbose, plot, export):
                 # (and location of the critical constraint on the ply,
                 # which is useless here as the fields are uniform over
                 # the ply thickness).
-                SF, loc = p.failure(crit)
+                # Also recovers the mode as a list (*mode), so that it is
+                # empty for the Tsai-Wu criterion.
+                SF, loc, *mode = p.failure(crit)
                 
                 print("\n" + "=" * 10 + f" {name} (theta = {p.theta}°) " + "=" * 10 + "\n")
                 print(f"SF = {SF:.3f}, loc = {loc} \n")
-                print(f"sigma_xyz = {p.sigma_xyz} MPa")
-                print(f"eps_xyz   = {p.eps_xyz * 1e6} * 1e-6 ")
+                if mode:
+                    print(f"mode = {mode[0]} \n")
         
         
         # Plot the envelopes of both failure criteria (note the plt.close avoid
